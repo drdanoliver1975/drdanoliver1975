@@ -97,7 +97,7 @@ Open items for certificates:
 
 - After access ends, the student's data is kept for 30 days. This includes progress, quiz scores, and practice exam results.
 - If the student renews within the 30 days, the data is restored and access resumes.
-- After 30 days with no renewal, the data is deleted.
+- After 30 days with no renewal, the student's data is deleted, except certificate records (see below).
 
 ### Emails to students
 
@@ -150,7 +150,10 @@ Built so far, with tests. Not yet wired to Azure Functions, Table, Blob or Strip
 Certificate rules in the code:
 - One student can hold many certificates. Each certificate belongs to exactly one student, and its ID is never reused.
 - Two styles, `modern` and `academic`, chosen when the certificate is issued. Both show a QR code linking to `https://www.redbearai.net/verify/<certificate id>`, which shows only the name, course, completion date and issuer.
-- A register lists every completion with its certificate details. Student records need to be kept for this register, which conflicts with the 30-day deletion rule in the subscription section. This needs a decision.
+- Certificate records are kept after a student's other data is deleted. The register is therefore the company's permanent record of who completed what, and the deletion job must skip certificate records.
+- Kept on a certificate record: certificate ID, student ID (an internal ID, not an email or login), student name as printed, course title, average score, completion date, plan, style, price, and paid status.
+- Deleted with the rest of the student's data: progress, quiz and practice exam answers, contact details, sign-in links, and reminder settings. Payment records stay with Stripe under its own rules.
+- The student name is personal data and stays because it is printed on the certificate and the verification page shows it. The privacy policy must cover this, and the legal basis needs confirming.
 
 Assumptions to confirm:
 - Monthly buyers can download a certificate they have paid for, even after the subscription ends. The earlier open question is still unanswered; this build allows it.
