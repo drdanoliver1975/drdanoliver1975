@@ -35,5 +35,5 @@ export const company = {
   managerName: 'Cindy Cornelia Maria Haast',
   email: '', // public enquiry email not yet confirmed (lease lists cindy@cotec.uk for the GM)
   domain: 'cotec.ae',
-  // Note: the establishment card (261079665) was cancelled 2026-03-06 per GOS-0190790.
+  // Establishment card 261079665 was cancelled 2026-03-06 for reissue (confirmed by client).
 };
