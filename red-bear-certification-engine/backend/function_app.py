@@ -79,6 +79,37 @@ def verify_certificate(req: func.HttpRequest) -> func.HttpResponse:
     )
 
 
+@app.route(route="stripe/webhook", methods=["POST"], auth_level=func.AuthLevel.ANONYMOUS)
+def stripe_webhook(req: func.HttpRequest) -> func.HttpResponse:
+    """Stripe calls this after a certificate payment. Only a verified 'paid' Checkout session marks a certificate paid."""
+    from certificates.service import CertificateService
+    from certificates.stripe_gateway import StripeGateway, paid_certificate_id
+    from certificates.table_store import TableCertificateStore
+
+    gateway = StripeGateway(os.environ["STRIPE_SECRET_KEY"], os.environ["STRIPE_WEBHOOK_SECRET"])
+    try:
+        event = gateway.parse_webhook(req.get_body(), req.headers.get("Stripe-Signature", ""))
+    except Exception as exc:  # bad signature or malformed payload: reject so Stripe does not treat it as delivered
+        logging.warning("stripe webhook rejected: %s", exc)
+        return func.HttpResponse("invalid signature", status_code=400)
+
+    cert_id = paid_certificate_id(event)
+    if cert_id:
+        table = _table_service().get_table_client(os.environ.get("CERT_TABLE_NAME", "certificates"))
+        service = CertificateService(
+            TableCertificateStore(table),
+            gateway,
+            os.environ.get("PUBLIC_BASE_URL", "https://www.redbearai.net"),
+        )
+        try:
+            service.mark_paid(cert_id)
+            logging.info("certificate %s marked paid", cert_id)
+        except KeyError:
+            # Unknown certificate: acknowledge so Stripe stops retrying, and log for investigation.
+            logging.error("stripe webhook for unknown certificate %s", cert_id)
+    return func.HttpResponse("ok", status_code=200)
+
+
 @app.route(route="refresh", methods=["POST"], auth_level=func.AuthLevel.FUNCTION)
 def manual_refresh(req: func.HttpRequest) -> func.HttpResponse:
     return func.HttpResponse(json.dumps(_run(), indent=2), mimetype="application/json")
