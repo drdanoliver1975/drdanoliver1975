@@ -14,6 +14,7 @@ from datetime import datetime
 from typing import Protocol
 
 from .models import Change, Exam, ExamStatus
+from .training import Course, course_from_dict, course_to_dict
 
 
 class CatalogueStore(Protocol):
@@ -29,12 +30,23 @@ class CatalogueStore(Protocol):
 
     def list_flags(self, vendor_id: str | None = None) -> list[dict]: ...
 
+    def load_course(self, vendor_id: str, exam_code: str) -> Course | None: ...
+
+    def save_course(self, course: Course) -> None: ...
+
 
 class InMemoryCatalogueStore:
     def __init__(self) -> None:
         self._exams: dict[str, dict[str, Exam]] = {}
         self._missing: dict[str, dict[str, int]] = {}
         self._flags: list[dict] = []
+        self._courses: dict[tuple[str, str], Course] = {}
+
+    def load_course(self, vendor_id, exam_code):
+        return self._courses.get((vendor_id, exam_code))
+
+    def save_course(self, course):
+        self._courses[(course.vendor_id, course.exam_code)] = course
 
     def load_exams(self, vendor_id: str) -> dict[str, Exam]:
         return dict(self._exams.get(vendor_id, {}))
@@ -65,12 +77,29 @@ class TableCatalogueStore:
     EXAMS = "Exams"
     STATE = "VendorState"
     FLAGS = "Flags"
+    COURSES = "Courses"  # PartitionKey=vendor_id, RowKey=exam code (sanitised), JSON in "data"
 
     def __init__(self, service_client) -> None:
         # service_client: azure.data.tables.TableServiceClient
         self._svc = service_client
-        for name in (self.EXAMS, self.STATE, self.FLAGS):
+        for name in (self.EXAMS, self.STATE, self.FLAGS, self.COURSES):
             self._svc.create_table_if_not_exists(name)
+
+    def load_course(self, vendor_id, exam_code):
+        table = self._svc.get_table_client(self.COURSES)
+        try:
+            row = table.get_entity(partition_key=vendor_id, row_key=self._row_key(exam_code))
+        except Exception:
+            return None
+        return course_from_dict(json.loads(row["data"]))
+
+    def save_course(self, course):
+        table = self._svc.get_table_client(self.COURSES)
+        table.upsert_entity({
+            "PartitionKey": course.vendor_id,
+            "RowKey": self._row_key(course.exam_code),
+            "data": json.dumps(course_to_dict(course)),
+        })
 
     @staticmethod
     def _row_key(code: str) -> str:

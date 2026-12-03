@@ -44,10 +44,18 @@ Python Azure Function App, with Azure Table Storage for the catalogue and flags.
 | `catalogue/fetch.py` | HTTP fetch with a bot user agent and robots.txt checks |
 | `catalogue/sources.py` | Vendor list. Catalogue URLs are not set yet |
 | `catalogue/parsers.py` | Per-vendor parser registry. No parsers written yet |
-| `catalogue/storage.py` | Table Storage layout (Exams, VendorState, Flags), with an in-memory version for tests |
+| `catalogue/storage.py` | Table Storage layout (Exams, VendorState, Flags, Courses), with an in-memory version for tests |
+| `catalogue/training.py` | Training status (available, not available, pending refresh, retired) and AI course drafting via the Claude API |
+| `catalogue/research.py` | Course creation step one: Claude with web search researches the exam (title, vendor exam code, totals, objectives), then the course is drafted from that profile |
 | `infra/main.bicep` | Storage account and Function App (not yet validated) |
 
-Tests: `cd backend && PYTHONPATH=. python -m pytest tests` (12 passing).
+### Course creation flow
+
+1. **Research.** Claude searches the web, preferring vendor pages, and returns the exam title, vendor exam code, total questions, duration, passing score, numbered objectives and source URLs.
+2. **Draft.** Claude (Opus 5.5, adaptive thinking) writes a course against those objectives. Every objective must be cited by at least one lesson. Gaps are sent back to the model, up to three rounds.
+3. **Store.** The course records a hash of the objectives it was built against. If the vendor later changes the objectives, the course's status becomes "pending refresh".
+
+Tests: `cd backend && PYTHONPATH=. python -m pytest tests` (30 passing). The Claude calls are faked in tests, so the suite makes no API requests.
 
 ### Not done yet
 
