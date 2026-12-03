@@ -20,6 +20,9 @@ class Chunk:
     title: str
     minutes: int
     text: str
+    analogy: str = ""
+    real_world_example: str = ""
+    sources: tuple[str, ...] = ()  # vendor documentation URLs the chunk is based on
 
     def __post_init__(self) -> None:
         if not 1 <= self.minutes <= MAX_CHUNK_MINUTES:
