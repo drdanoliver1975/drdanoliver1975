@@ -4,7 +4,7 @@ export const company = {
   legalName: 'Cotec International Consultancy - FZCO',
   shortName: 'Cotec',
   address: {
-    line1: 'IFZA Business Park DDP',
+    line1: 'DSO-IFZA, IFZA Properties',
     line2: 'Dubai Silicon Oasis',
     city: 'Dubai',
     country: 'United Arab Emirates',
