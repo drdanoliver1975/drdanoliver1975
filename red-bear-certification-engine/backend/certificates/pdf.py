@@ -40,6 +40,10 @@ def _qr(c: canvas.Canvas, url: str, x: float, y: float, size: float) -> None:
 
 
 def render_certificate(data: CertificateData) -> bytes:
+    """Wording follows the Red Bear AI Academy templates (Modern v1.0 and Academic v1.0).
+
+    Layout and colours are still placeholders: the templates were read as text only.
+    """
     if data.style not in STYLES:
         raise ValueError(f"unknown certificate style: {data.style}")
     buf = BytesIO()
@@ -59,22 +63,41 @@ def render_certificate(data: CertificateData) -> bytes:
         c.setLineWidth(1)
         c.rect(44, 44, width - 88, height - 88)
     c.setFillColorRGB(0, 0, 0)
-    c.setFont(title_font, 30)
-    c.drawCentredString(width / 2, height - 110, "Certificate of Completion")
+    c.setFont(title_font, 26)
+    c.drawCentredString(width / 2, height - 105, "RED BEAR AI ACADEMY")
     c.setFont(body_font, 16)
-    c.drawCentredString(width / 2, height - 160, "This certifies that")
-    c.setFont(name_font, 26)
-    c.drawCentredString(width / 2, height - 200, data.student_name)
+    c.drawCentredString(width / 2, height - 150, "I hereby certify that")
+    c.setFont(name_font, 28)
+    c.drawCentredString(width / 2, height - 190, data.student_name)
     c.setFont(body_font, 16)
-    c.drawCentredString(width / 2, height - 240, f"has completed the practice exams for {data.course_title}")
-    c.drawCentredString(width / 2, height - 265,
+    c.drawCentredString(width / 2, height - 225, "was awarded the certificate of")
+    c.setFont(name_font, 20)
+    c.drawCentredString(width / 2, height - 255, data.course_title)
+    c.setFont(body_font, 14)
+    c.drawCentredString(width / 2, height - 285, f"on {_long_date(data.completed_on)}")
+    c.setFont(body_font, 11)
+    c.drawCentredString(width / 2, height - 310,
                         f"Average score {data.average_score:.1f}% across three full practice exams")
-    c.drawCentredString(width / 2, height - 290, f"Completed {data.completed_on}")
-    c.setFont("Helvetica-Oblique", 11)
-    c.drawCentredString(width / 2, 90,
-                        "Issued by Red Bear AI Digital Academy. Not issued, sponsored or endorsed by any certification vendor.")
-    c.drawCentredString(width / 2, 74, f"Certificate ID {data.certificate_id}. Verify at {data.verify_url}")
+    # Signatures, as printed on the template
+    c.setFont(name_font, 12)
+    c.drawCentredString(width / 3, 150, "Cindy CM Haast")
+    c.drawCentredString(2 * width / 3, 150, "Dan Oliver")
+    c.setFont(body_font, 11)
+    c.drawCentredString(width / 3, 134, "Chief Executive Officer")
+    c.drawCentredString(2 * width / 3, 134, "Chief Technology Officer")
+    c.setFont("Helvetica-Oblique", 9)
+    c.drawCentredString(width / 2, 88,
+                        "Not issued, sponsored or endorsed by any certification vendor.")
+    c.drawString(60, 60, f"Certificate No. {data.certificate_id}")
+    c.drawString(60, 46, f"Verify at {data.verify_url}")
+    c.drawCentredString(width / 2, 60, "Empower. Trust. Verify.")
     _qr(c, data.verify_url, width - 130, 100, 90)
     c.showPage()
     c.save()
     return buf.getvalue()
+
+
+def _long_date(iso: str) -> str:
+    from datetime import date
+    d = date.fromisoformat(iso)
+    return f"{d.day} {d.strftime('%B %Y')}"

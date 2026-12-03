@@ -159,7 +159,10 @@ Assumptions to confirm:
 - Monthly buyers can download a certificate they have paid for, even after the subscription ends. The earlier open question is still unanswered; this build allows it.
 - Annual certificates are downloadable only while the annual plan is active.
 - Certificates are rendered on download, not stored as files, so the PDF always matches the record.
-- The placeholder PDF layout must be replaced by the official Red Bear AI Digital Academy template.
+- Wording follows the Red Bear AI Academy templates in the Teams site (Red Bear Products, Academy Certificate Templates): "I hereby certify that", "was awarded the certificate of", "on [date]", certificate number, "Verify at redbearai.net/verify", signatures from Cindy CM Haast (CEO) and Dan Oliver (CTO), and the tagline "Empower. Trust. Verify.".
+- The layout and colours are still placeholders. The templates were read as text only, so the visual design needs a preview image or a check against the PDFs.
+- The line "Not issued, sponsored or endorsed by any certification vendor." is not on the templates. It is added to meet the non-endorsement rule. Confirm it can go on the official template.
+- The verification address on the templates is redbearai.net/verify. The QR code and the printed link should use that address.
 
 ## Decisions log
 
