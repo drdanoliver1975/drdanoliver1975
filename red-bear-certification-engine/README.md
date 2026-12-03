@@ -17,17 +17,55 @@ Customers buy the app through Google Play and the Apple App Store.
 - Covers vendors and bodies including: Microsoft, Amazon (AWS), Google, Cisco, ISEB, ISACA, Anthropic, OpenAI, TOGAF (The Open Group), and the Python Institute.
 - For each vendor, holds the list of exams offered.
 - For each exam, holds its exam objectives.
-- The library maintains itself: it detects and applies changes to vendors, exams, and objectives over time, rather than relying on manual upkeep.
+- Maintained automatically: a monthly job re-reads each vendor's website and flags:
+  - new certifications and exams,
+  - exams whose titles or objectives have changed,
+  - announced retirements,
+  - exams that have dropped off the vendor's list.
+
+### Admin portal (planned)
+
+- A web portal for the admin team to oversee and manage the catalogue.
+- Review flags raised by the monthly refresh and acknowledge or act on them.
+- Browse vendors, exams, and objectives, and correct data where the scraper is wrong.
+- Enable or disable vendors and sources, and trigger a manual refresh.
+- Requires sign-in restricted to admin staff. Authentication approach and hosting still to be decided.
+
+## Backend (`backend/`)
+
+Python Azure Function App, with Azure Table Storage for the catalogue and flags.
+
+| Path | Purpose |
+| --- | --- |
+| `function_app.py` | Monthly timer (1st of each month, 06:00 UTC) and `POST /api/refresh` for manual runs |
+| `catalogue/models.py` | Exam, change, and vendor source types |
+| `catalogue/diff.py` | Change detection. Exams are flagged as retired only after missing from the vendor list for 2 consecutive runs. An empty scrape never marks anything retired |
+| `catalogue/refresh.py` | One run across all vendors. A failure in one vendor does not stop the others |
+| `catalogue/fetch.py` | HTTP fetch with a bot user agent and robots.txt checks |
+| `catalogue/sources.py` | Vendor list. Catalogue URLs are not set yet |
+| `catalogue/parsers.py` | Per-vendor parser registry. No parsers written yet |
+| `catalogue/storage.py` | Table Storage layout (Exams, VendorState, Flags), with an in-memory version for tests |
+| `infra/main.bicep` | Storage account and Function App (not yet validated) |
+
+Tests: `cd backend && PYTHONPATH=. python -m pytest tests` (12 passing).
+
+### Not done yet
+
+- Catalogue URLs and per-vendor parsers. Until these exist, every vendor reports as skipped or as "no parser registered" and stores nothing.
+- Table Storage implementation is not yet tested against a real account.
+- Bicep has not been validated with `az bicep build` or deployed.
+- Sign-in and access control for the admin portal.
+- Contact URL for the bot user agent.
 
 ## Status
 
 - Project created.
-- Requirements captured (above). No code yet.
+- Requirements captured.
+- Backend scaffold with change detection and tests.
 
 ## Open questions
 
-- Source of truth for the library: which vendor sites or feeds to pull from, and how changes get detected and reviewed before they go live.
-- How often the library refreshes, and how exam or objective changes reach users already in the app.
-- Target stack for mobile (for example, cross-platform framework versus native), and the backend, if one is needed.
-- Content for preparation: where study material comes from, and any licensing constraints on vendor exam content.
-- Monetisation details beyond a one-off paid app, such as in-app purchases or subscriptions for library updates.
+- Source of truth for the library: which vendor pages to read for each vendor, and how flagged changes are reviewed before they go live. The admin portal covers the review step.
+- Target stack for the mobile app (cross-platform framework or native), and the admin portal's hosting and identity provider.
+- Study content: where study material comes from, and any licensing constraints on vendor exam content.
+- Monetisation beyond a one-off paid app, such as in-app purchases or subscriptions for library updates.
