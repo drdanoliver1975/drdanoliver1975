@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify a certificate | Red Bear AI Academy</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#070b16;--surface:rgba(10,16,32,.74);--ink:#fff;--muted:rgba(255,255,255,.66);--line:rgba(255,255,255,.12);--accent:#8a1414;--ok:#7fe0b8;--bad:#ff9aa8}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+main{max-width:560px;margin:0 auto;padding:40px 20px}
+h1{font-size:24px;margin:0 0 6px}
+p{color:var(--muted);line-height:1.5}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);margin-top:18px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input{width:100%;font:inherit;font-size:18px;letter-spacing:.04em;padding:12px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);min-height:48px}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:12px 16px;min-height:48px;width:100%;margin-top:12px;cursor:pointer}
+button:disabled{opacity:.5}
+.result{margin-top:18px}
+.ok{color:var(--ok);font-weight:600}
+.bad{color:var(--bad);font-weight:600}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:14px 0 0}
+dt{color:var(--muted);font-size:13px}
+dd{margin:0;font-size:16px}
+.note{font-size:12px;color:var(--muted);margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+  <div class="label" style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em">Red Bear AI Academy</div>
+  <h1>Verify a certificate</h1>
+  <p>Enter the certificate number printed on the certificate, or scan its QR code with your phone camera.</p>
+
+  <div class="card">
+    <form id="verify-form" novalidate>
+      <label for="cert-id">Certificate number</label>
+      <input id="cert-id" name="cert-id" autocomplete="off" autocapitalize="off" spellcheck="false"
+             maxlength="32" placeholder="e.g. 4fK9_2xQ0vLm7sWc" aria-describedby="help">
+      <button type="submit" id="submit">Check certificate</button>
+    </form>
+    <div id="result" class="result" role="status" aria-live="polite"></div>
+  </div>
+
+  <p id="help" class="note">The number is case-sensitive. Copy it exactly as printed. Results show the name of the holder, the course, the completion date and the certificate number. No other personal details are shown.</p>
+</main>
+
+<script>
+// The verification API on the Azure Function App. Replace the placeholder once deployed.
+const API_BASE = "https://REPLACE-WITH-FUNCTION-APP.azurewebsites.net/api";
+
+const form = document.getElementById("verify-form");
+const input = document.getElementById("cert-id");
+const button = document.getElementById("submit");
+const out = document.getElementById("result");
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function show(html) { out.innerHTML = html; }
+
+function formatDate(iso) {
+  const d = new Date(iso + "T00:00:00Z");
+  return d.toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric", timeZone: "UTC"});
+}
+
+async function check(raw) {
+  const id = raw.trim().replace(/\s+/g, "");
+  if (!id) { show('<p class="bad">Enter the certificate number.</p>'); return; }
+  button.disabled = true;
+  show('<p class="note">Checking…</p>');
+  try {
+    const res = await fetch(`${API_BASE}/certificates/verify/${encodeURIComponent(id)}`, {headers: {Accept: "application/json"}});
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 200 && body.valid) {
+      show(`
+        <p class="ok">Valid certificate</p>
+        <dl>
+          <dt>Name</dt><dd>${esc(body.student_name)}</dd>
+          <dt>Course</dt><dd>${esc(body.course_title)}</dd>
+          <dt>Date of certificate</dt><dd>${esc(formatDate(body.completed_on))}</dd>
+          <dt>Certificate number</dt><dd>${esc(body.certificate_id)}</dd>
+          <dt>Issued by</dt><dd>${esc(body.issued_by)}</dd>
+        </dl>
+        <p class="note">This certificate records completion of practice exams with Red Bear AI Academy. It is not a certification issued by a vendor.</p>`);
+    } else if (res.status === 400) {
+      show(`<p class="bad">${esc(body.message || "Enter the certificate number exactly as printed.")}</p>`);
+    } else if (res.status === 404) {
+      show(`<p class="bad">${esc(body.message || "No certificate matches this number.")}</p>
+            <p class="note">Check the number and try again. If it still does not match, contact the employer who sent you to this page.</p>`);
+    } else {
+      show('<p class="bad">We could not check this certificate right now. Please try again in a few minutes.</p>');
+    }
+  } catch (err) {
+    show('<p class="bad">We could not check this certificate right now. Check your connection and try again.</p>');
+  } finally {
+    button.disabled = false;
+  }
+}
+
+form.addEventListener("submit", e => { e.preventDefault(); check(input.value); });
+
+// QR codes link to /verify/<certificate number>, so pre-fill and check straight away.
+const fromPath = decodeURIComponent(location.pathname.replace(/^\/verify\/?/, "")).replace(/\/+$/, "");
+const fromQuery = new URLSearchParams(location.search).get("id");
+const pre = fromPath || fromQuery || "";
+if (pre) { input.value = pre; check(pre); }
+</script>
+</body>
+</html>

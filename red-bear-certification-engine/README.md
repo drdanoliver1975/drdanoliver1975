@@ -164,6 +164,12 @@ Assumptions to confirm:
 - The line "Not issued, sponsored or endorsed by any certification vendor." is not on the templates. It is added to meet the non-endorsement rule. Confirm it can go on the official template.
 - The verification address on the templates is redbearai.net/verify. The QR code and the printed link should use that address.
 
+## Employer verification
+
+- **Page:** `web/verify/index.html`. Employers enter the certificate number or open the QR link, which goes to `redbearai.net/verify/<number>`. The page shows the holder's name, course, date and certificate number, and nothing else.
+- **API:** `GET /api/certificates/verify/{cert_id}` on the Function App. Anonymous, returns only public fields, and gives the same answer for an unknown number whatever the cause.
+- **Not done:** deploying the page to the website (the site's build isn't in this repo); setting `API_BASE` in the page; allowing `https://redbearai.net` in the Function App's CORS settings; rate limiting on the API; revoking certificates (there is no revoked status yet).
+
 ## Decisions log
 
 | Topic | Decision |
