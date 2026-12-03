@@ -135,6 +135,23 @@ Open items:
 - Decide whether the reminder should wait until the student's chosen time even if the app has not been opened since the last reminder.
 - Decide the lock-screen wording and whether the activity name is shown there.
 
+## Decisions log
+
+| Topic | Decision |
+| --- | --- |
+| Mobile framework | React Native, one codebase for iOS and Android |
+| Data storage | Table Storage for records (progress, scores, catalogue). Blob Storage for files (certificate PDFs). Deletion must cover both |
+| Environments | Dev and prod |
+| Request approval | Course developers approve requests for their own vendors. System admins handle the rest. AI research starts only after approval |
+| Stripe | Existing live account. Stripe Tax for VAT or sales tax. 14-day refund window |
+| Student sign-in | Entra External ID customer tenant ready. Apple developer account, Google client and Meta app still to be set up |
+| Email | Azure Communication Services, needs a verified sending domain |
+| Claude API key | Azure Key Vault, read through the Function App's managed identity. Monthly spending cap |
+| Legal | Company is the data controller. Privacy policy still to be written |
+| Certificate completion | All three full practice exams taken, and the average score reaches 75% |
+
+Still open: vendor and course logos from the website (see the product name section), and the privacy policy text.
+
 ## Backend (`backend/`)
 
 Python Azure Function App, with Azure Table Storage for the catalogue and flags.
