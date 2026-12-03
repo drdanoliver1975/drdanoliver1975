@@ -75,7 +75,7 @@ resource functionApp 'Microsoft.Web/sites@2023-12-01' = {
 }
 
 // Built-in role IDs. Verify these against current Azure documentation before deploying.
-var storageTableDataContributor = '0a9a7e1f-b9d0-4cc4-a60a-af6aaec5b3ee'
+var storageTableDataContributor = '0a9a7e1f-b9d0-4cc4-a60d-0319b160aaa3'
 var storageBlobDataOwner = 'b7e6dc6d-f1e8-4753-8033-0f276bb0955b'
 var storageQueueDataContributor = '974c5e8b-45b9-4653-ba55-5f855dd0fb88'
 
