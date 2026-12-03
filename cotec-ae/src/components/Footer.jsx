@@ -15,7 +15,8 @@ export default function Footer() {
         </div>
         <div>
           <p>
-            Phone: <a href={company.phone.href}>{company.phone.display}</a>
+            Phone: <a href={company.phone.href}>{company.phone.display}</a><br />
+            Email: <a href={`mailto:${company.email}`}>{company.email}</a>
           </p>
           <p>DUNS: {company.duns}</p>
           <p>Trade licence: {company.tradeLicence.number} (DIEZ)</p>

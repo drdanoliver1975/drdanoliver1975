@@ -33,7 +33,7 @@ export const company = {
   // Manager contact from the lease and licence. Not shown on the site
   // until the public contact details are confirmed.
   managerName: 'Cindy Cornelia Maria Haast',
-  email: '', // public enquiry email not yet confirmed (lease lists cindy@cotec.uk for the GM)
+  email: 'info@cotec.ae',
   domain: 'cotec.ae',
   // Establishment card 261079665 was cancelled 2026-03-06 for reissue (confirmed by client).
 };
