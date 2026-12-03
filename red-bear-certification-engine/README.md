@@ -39,13 +39,17 @@ Every user must be authenticated. There are no anonymous or shared-password acco
 | --- | --- | --- |
 | System admins | Microsoft Entra ID (internal tenant) | Admin portal: catalogue, flags, manual refresh, system settings |
 | Course developers | Microsoft Entra ID (internal tenant) | Course developer portal: research, drafts, review, pathways, publish for sign-off |
-| Students | Separate student sign-in (assumed: Microsoft Entra External ID, to confirm) | Student app only |
+| Students | Customer identity (Entra External ID, see below). Sign in with a Microsoft, Apple, Google or Facebook account | Student app only |
 
 - Admins and developers sign in with their internal Entra ID account. Access is granted by Entra ID app roles (`SystemAdmin`, `CourseDeveloper`), not by email lists in the code.
 - Portal sign-in uses the OpenID Connect authorization code flow with PKCE. Tokens are validated server-side for issuer, audience, expiry and role claims.
 - Sign-out ends the portal session and clears local data for that device. Drafts and decisions stay on the server.
 - Backend: the manual refresh endpoint (`POST /api/refresh`) currently uses a function key. It should accept only callers with the `SystemAdmin` app role, using Entra ID authentication on the Function App. The monthly timer does not need a user.
-- Student identity is not yet decided. Options: Entra External ID (customer tenant), or a student provider such as Google or Apple sign-in. Decide before the student app is built.
+- Students authenticate through a customer identity tenant. They choose one of: Microsoft account, Apple ID, Google account or Facebook account. The student app receives tokens from the same tenant, so one student account works across phone and tablet.
+  - Use Microsoft Entra External ID. Azure AD B2C is no longer offered to new customers, so it should not be used for a new build. Confirm the tenant setup and that each social provider is supported there before building.
+  - Facebook sign-in needs a Meta app and its review process. Apple sign-in needs an Apple developer account and a Sign in with Apple service ID. Plan for both before release.
+  - Students do not get staff app roles. Their access is set by the student app's own entitlement check, based on which packs they have bought.
+- Do not store passwords for students. Account recovery and social account linking are handled by the identity provider.
 - Prototype: the portal mockup simulates Entra ID sign-in with a role picker. No real tokens are issued.
 
 ## Backend (`backend/`)
