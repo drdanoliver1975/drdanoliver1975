@@ -63,6 +63,11 @@ Students pay through Stripe. Access to training and practice exams depends on an
 | Monthly | USD 15 per month | Renews every month until cancelled |
 | Annual | USD 99 prepaid | One payment, covers 12 months, does not renew automatically |
 
+### What a subscription includes
+
+- Both plans give access to all vendors and all courses. There are no per-vendor or per-course purchases.
+- Access is the same for monthly and annual plans. The only difference is billing.
+
 ### Access rules
 
 - A student's identity (from the customer tenant) is linked to a Stripe customer. Access to modules, quizzes and practice exams is granted only while the subscription is active.
@@ -70,6 +75,23 @@ Students pay through Stripe. Access to training and practice exams depends on an
 - When a subscription expires, access to training and practice exams ends immediately.
 - Cancelling a monthly plan keeps access until the end of the paid period, then ends it.
 - Annual access ends 12 months after payment unless the student pays again.
+
+### Certificates of completion
+
+Students who complete the practice exams can get a certificate of completion as a PDF, using the Red Bear ACADEMY certificate template.
+
+- **Price:** USD 5 per certificate for monthly subscribers. Paid once through Stripe, then downloaded from the student's account.
+- **Annual subscribers:** certificates download free while the annual plan is active.
+- **Upgrade choice:** a monthly subscriber who buys a certificate is offered the annual plan. The choice is shown at checkout, not forced. Whether the USD 5 paid is credited against the annual price is not decided.
+- **Content:** student name, course or exam title, completion date, and a unique certificate ID with a public verification page.
+- **Not a vendor certification.** The certificate must state that it is issued by Red Bear ACADEMY and is not issued or endorsed by the vendor. It must not use vendor logos or wording that implies vendor certification.
+
+Open items for certificates:
+- Define "complete the practice tests". The current proposal is that all three full practice exams have been taken. Decide whether a pass score is also required.
+- Decide whether the student must still have an active subscription to download a certificate they already bought, or whether it stays available for life.
+- Decide whether certificates are deleted with the other data after 30 days, or kept.
+- Decide whether USD 5 certificates are charged per exam or per completion of all practice exams.
+- Confirm the certificate template design with the Red Bear ACADEMY brand owner.
 
 ### Data retention
 
