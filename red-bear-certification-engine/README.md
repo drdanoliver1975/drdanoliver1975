@@ -52,6 +52,50 @@ Every user must be authenticated. There are no anonymous or shared-password acco
 - Do not store passwords for students. Account recovery and social account linking are handled by the identity provider.
 - Prototype: the portal mockup simulates Entra ID sign-in with a role picker. No real tokens are issued.
 
+## Student subscriptions and billing
+
+Students pay through Stripe. Access to training and practice exams depends on an active subscription.
+
+### Plans
+
+| Plan | Price | Billing |
+| --- | --- | --- |
+| Monthly | USD 15 per month | Renews every month until cancelled |
+| Annual | USD 99 prepaid | One payment, covers 12 months, does not renew automatically |
+
+### Access rules
+
+- A student's identity (from the customer tenant) is linked to a Stripe customer. Access to modules, quizzes and practice exams is granted only while the subscription is active.
+- Stripe webhooks are the source of truth. The app and server check the entitlement on every request, not only at sign-in.
+- When a subscription expires, access to training and practice exams ends immediately.
+- Cancelling a monthly plan keeps access until the end of the paid period, then ends it.
+- Annual access ends 12 months after payment unless the student pays again.
+
+### Data retention
+
+- After access ends, the student's data is kept for 30 days. This includes progress, quiz scores, and practice exam results.
+- If the student renews within the 30 days, the data is restored and access resumes.
+- After 30 days with no renewal, the data is deleted.
+
+### Emails to students
+
+| When | Email |
+| --- | --- |
+| At subscription setup | Confirmation that the subscription is active, with the plan, price and end or renewal date |
+| 7 days before the subscription ends | Reminder that access ends in 7 days, with a renewal link |
+| 1 day before the subscription ends | Reminder that access ends tomorrow, with a renewal link |
+| When the subscription ends (day 0) | Access has ended. Data is kept for 30 days, then deleted unless renewed. This is also the "30 days before deletion" notice |
+
+Assumption to confirm: the deletion notice is sent on the day access ends (day 0), because deletion happens 30 days later. If you want a notice nearer deletion, for example on day 29, tell me and I will add it.
+
+### Open items
+
+- Choose the email provider. Azure Communication Services is the likely option, to confirm.
+- Decide how the scheduler runs the reminder and deletion checks. A daily job is planned.
+- Confirm Stripe's handling of annual plans: whether a one-time price with a 365-day expiry is used, or a subscription with a yearly interval and no renewal.
+- Confirm tax and refund rules for each plan.
+- Entitlement data (who is subscribed and until when) is stored server-side only.
+
 ## Backend (`backend/`)
 
 Python Azure Function App, with Azure Table Storage for the catalogue and flags.
