@@ -31,6 +31,23 @@ Customers buy the app through Google Play and the Apple App Store.
 - Enable or disable vendors and sources, and trigger a manual refresh.
 - Requires sign-in restricted to admin staff. Authentication approach and hosting still to be decided.
 
+## Authentication and access
+
+Every user must be authenticated. There are no anonymous or shared-password accounts.
+
+| User | Identity provider | Access |
+| --- | --- | --- |
+| System admins | Microsoft Entra ID (internal tenant) | Admin portal: catalogue, flags, manual refresh, system settings |
+| Course developers | Microsoft Entra ID (internal tenant) | Course developer portal: research, drafts, review, pathways, publish for sign-off |
+| Students | Separate student sign-in (assumed: Microsoft Entra External ID, to confirm) | Student app only |
+
+- Admins and developers sign in with their internal Entra ID account. Access is granted by Entra ID app roles (`SystemAdmin`, `CourseDeveloper`), not by email lists in the code.
+- Portal sign-in uses the OpenID Connect authorization code flow with PKCE. Tokens are validated server-side for issuer, audience, expiry and role claims.
+- Sign-out ends the portal session and clears local data for that device. Drafts and decisions stay on the server.
+- Backend: the manual refresh endpoint (`POST /api/refresh`) currently uses a function key. It should accept only callers with the `SystemAdmin` app role, using Entra ID authentication on the Function App. The monthly timer does not need a user.
+- Student identity is not yet decided. Options: Entra External ID (customer tenant), or a student provider such as Google or Apple sign-in. Decide before the student app is built.
+- Prototype: the portal mockup simulates Entra ID sign-in with a role picker. No real tokens are issued.
+
 ## Backend (`backend/`)
 
 Python Azure Function App, with Azure Table Storage for the catalogue and flags.
