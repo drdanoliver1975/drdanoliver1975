@@ -18,7 +18,7 @@ export default function Footer() {
             Phone: <a href={company.phone.href}>{company.phone.display}</a>
           </p>
           <p>DUNS: {company.duns}</p>
-          {company.tradeLicence && <p>Trade licence: {company.tradeLicence}</p>}
+          <p>Trade licence: {company.tradeLicence.number} (DIEZ)</p>
         </div>
       </div>
       <div className="container footer-legal">

@@ -15,7 +15,25 @@ export const company = {
     href: 'tel:+971507654068',
   },
   duns: '850116709',
-  tradeLicence: '', // "reg. AE" supplied without a licence number; to be added
-  email: '', // not supplied
+  tradeLicence: {
+    number: '42513', // DIEZ / Dubai Silicon Oasis trade licence
+    permitNumber: '006-0042513-060324',
+    tradeName: 'COTEC INTERNATIONAL CONSULTANCY - FZCO',
+    legalStatus: 'Freezone Company',
+    issued: '2024-03-06',
+    expires: '2027-03-05',
+    issuingAuthority: 'Dubai Integrated Economic Zones Authority (DIEZ)',
+    activity: 'Information Technology Consultants',
+  },
+  premises: {
+    unitNumber: '42513-001', // from unit lease
+    makani: 'A1 - 3641379065',
+    landlord: 'IFZA Property FZCO',
+  },
+  // Manager contact from the lease and licence. Not shown on the site
+  // until the public contact details are confirmed.
+  managerName: 'Cindy Cornelia Maria Haast',
+  email: '', // public enquiry email not yet confirmed (lease lists cindy@cotec.uk for the GM)
   domain: 'cotec.ae',
+  // Note: the establishment card (261079665) was cancelled 2026-03-06 per GOS-0190790.
 };
