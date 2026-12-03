@@ -147,6 +147,11 @@ Built so far, with tests. Not yet wired to Azure Functions, Table, Blob or Strip
 | `service.py` | Issue, checkout, mark paid, download. Owner check returns "not found" for other students' certificates |
 | `stripe_gateway.py` | Stripe Checkout for one-off payments, webhook signature check, and paid-session parsing |
 
+Certificate rules in the code:
+- One student can hold many certificates. Each certificate belongs to exactly one student, and its ID is never reused.
+- Two styles, `modern` and `academic`, chosen when the certificate is issued. Both show a QR code linking to `https://www.redbearai.net/verify/<certificate id>`, which shows only the name, course, completion date and issuer.
+- A register lists every completion with its certificate details. Student records need to be kept for this register, which conflicts with the 30-day deletion rule in the subscription section. This needs a decision.
+
 Assumptions to confirm:
 - Monthly buyers can download a certificate they have paid for, even after the subscription ends. The earlier open question is still unanswered; this build allows it.
 - Annual certificates are downloadable only while the annual plan is active.

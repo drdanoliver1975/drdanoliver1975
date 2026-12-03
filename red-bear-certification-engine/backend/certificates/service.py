@@ -11,7 +11,7 @@ from datetime import date
 from typing import Any, Protocol
 
 from .eligibility import completion
-from .pdf import CertificateData, render_certificate
+from .pdf import STYLES, CertificateData, render_certificate
 from .pricing import NoActiveSubscription, Plan, certificate_price_cents
 
 
@@ -26,6 +26,7 @@ class PaymentRequired(Exception):
 class CertificateStore(Protocol):
     def get(self, cert_id: str) -> dict[str, Any] | None: ...
     def put(self, cert_id: str, record: dict[str, Any]) -> None: ...
+    def scan(self) -> list[dict[str, Any]]: ...
 
 
 class PaymentGateway(Protocol):
@@ -40,12 +41,15 @@ class CertificateService:
         self.base_url = base_url.rstrip("/")
 
     def issue(self, *, student_id: str, student_name: str, course_title: str,
-              full_exam_scores: list[float], plan: Plan, today: date | None = None) -> dict[str, Any]:
+              full_exam_scores: list[float], plan: Plan, style: str = "modern",
+              today: date | None = None) -> dict[str, Any]:
+        if style not in STYLES:
+            raise ValueError(f"style must be one of {STYLES}")
         result = completion(full_exam_scores)
         if not result.complete:
             raise NotEligible(f"average {result.average}% is below the pass average")
         price = certificate_price_cents(plan)  # raises NoActiveSubscription
-        cert_id = secrets.token_urlsafe(12)
+        cert_id = self._new_certificate_id()
         record = {
             "certificate_id": cert_id,
             "student_id": student_id,
@@ -54,6 +58,7 @@ class CertificateService:
             "average_score": result.average,
             "completed_on": (today or date.today()).isoformat(),
             "plan": plan.value,
+            "style": style,
             "price_cents": price,
             "paid": price == 0,  # annual plan: no payment needed
         }
@@ -91,8 +96,45 @@ class CertificateService:
             course_title=record["course_title"],
             completed_on=record["completed_on"],
             average_score=record["average_score"],
-            verify_url=f"{self.base_url}/verify/{cert_id}",
+            verify_url=self.verify_url(cert_id),
+            style=record["style"],
         ))
+
+    def verify_url(self, cert_id: str) -> str:
+        return f"{self.base_url}/verify/{cert_id}"
+
+    def verify(self, cert_id: str) -> dict[str, Any] | None:
+        """Public check for the QR code. Shows only what a third party needs to confirm the certificate."""
+        record = self.store.get(cert_id)
+        if record is None:
+            return None
+        return {
+            "certificate_id": cert_id,
+            "student_name": record["student_name"],
+            "course_title": record["course_title"],
+            "completed_on": record["completed_on"],
+            "issued_by": "Red Bear AI Digital Academy",
+        }
+
+    def register(self) -> list[dict[str, Any]]:
+        """Every completion and its certificate details, for the company's register."""
+        keys = ("certificate_id", "student_id", "student_name", "course_title", "average_score",
+                "completed_on", "plan", "style", "price_cents", "paid")
+        return sorted(
+            ({k: r[k] for k in keys} for r in self.store.scan()),
+            key=lambda r: (r["completed_on"], r["certificate_id"]),
+        )
+
+    def _new_certificate_id(self) -> str:
+        # One certificate, one student: an ID is never reused for another record.
+        while True:
+            cert_id = secrets.token_urlsafe(12)
+            if self.store.get(cert_id) is None:
+                return cert_id
+
+    def certificates_for_student(self, student_id: str) -> list[dict[str, Any]]:
+        """A student can hold many certificates; each row belongs to exactly one student."""
+        return [r for r in self.register() if r["student_id"] == student_id]
 
     def _owned(self, cert_id: str, student_id: str) -> dict[str, Any]:
         record = self.store.get(cert_id)

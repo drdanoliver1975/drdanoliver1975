@@ -20,6 +20,9 @@ class MemoryStore:
     def put(self, cert_id, record):
         self.rows[cert_id] = dict(record)
 
+    def scan(self):
+        return [dict(r) for r in self.rows.values()]
+
 
 class FakeGateway:
     def __init__(self):
@@ -111,3 +114,66 @@ def test_webhook_only_marks_paid_sessions():
 def test_pdf_contains_non_endorsement_wording():
     pdf = render_certificate(CertificateData("id1", "Ada", "Course", "2026-12-03", 80.0, "https://x/verify/id1"))
     assert pdf.startswith(b"%PDF") and len(pdf) > 1000
+
+
+def test_style_must_be_known():
+    with pytest.raises(ValueError):
+        issue_style(service(), "retro")
+
+
+def issue_style(svc, style):
+    return svc.issue(student_id="s1", student_name="Ada", course_title="C",
+                     full_exam_scores=[80, 80, 80], plan=Plan.ANNUAL, style=style)
+
+
+@pytest.mark.parametrize("style", ["modern", "academic"])
+def test_both_styles_issue_and_download(style):
+    svc = service()
+    rec = issue_style(svc, style)
+    assert rec["style"] == style
+    assert svc.download(cert_id=rec["certificate_id"], student_id="s1", active_plan=Plan.ANNUAL).startswith(b"%PDF")
+
+
+def test_verify_shows_only_public_fields():
+    svc = service()
+    rec = issue(svc, plan=Plan.ANNUAL)
+    public = svc.verify(rec["certificate_id"])
+    assert set(public) == {"certificate_id", "student_name", "course_title", "completed_on", "issued_by"}
+    assert svc.verify("unknown") is None
+
+
+def test_register_lists_every_completion_with_details():
+    svc = service()
+    issue(svc, plan=Plan.ANNUAL, student="s1")
+    issue(svc, plan=Plan.MONTHLY, student="s2")
+    rows = svc.register()
+    assert len(rows) == 2
+    assert {r["student_id"] for r in rows} == {"s1", "s2"}
+    assert all("price_cents" in r and "style" in r and "average_score" in r for r in rows)
+    assert "student_name" in rows[0]
+
+
+def test_one_student_can_hold_many_certificates_but_each_has_one_student():
+    svc = service()
+    first = issue(svc, plan=Plan.ANNUAL, student="s1")
+    second = issue_style(svc, "academic")  # also student "s1"
+    other = issue(svc, plan=Plan.ANNUAL, student="s2")
+    mine = svc.certificates_for_student("s1")
+    assert {r["certificate_id"] for r in mine} == {first["certificate_id"], second["certificate_id"]}
+    assert all(r["student_id"] == "s1" for r in mine)
+    assert svc.certificates_for_student("s2")[0]["certificate_id"] == other["certificate_id"]
+    assert first["certificate_id"] != second["certificate_id"] != other["certificate_id"]
+
+
+def test_certificate_ids_are_not_reused():
+    svc = service()
+    store = svc.store
+    store.rows["taken"] = {"student_id": "x"}
+    import certificates.service as cs
+    ids = iter(["taken", "fresh"])
+    original = cs.secrets.token_urlsafe
+    cs.secrets.token_urlsafe = lambda n: next(ids)
+    try:
+        assert svc._new_certificate_id() == "fresh"
+    finally:
+        cs.secrets.token_urlsafe = original
