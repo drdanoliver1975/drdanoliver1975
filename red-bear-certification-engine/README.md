@@ -135,6 +135,24 @@ Open items:
 - Decide whether the reminder should wait until the student's chosen time even if the app has not been opened since the last reminder.
 - Decide the lock-screen wording and whether the activity name is shown there.
 
+## Certificate code (`backend/certificates/`)
+
+Built so far, with tests. Not yet wired to Azure Functions, Table, Blob or Stripe in production.
+
+| Module | Purpose |
+| --- | --- |
+| `eligibility.py` | Completion: exactly three full practice exams, average of 75% or more |
+| `pricing.py` | USD 5 (500 cents) for monthly plans; free for annual; no subscription refused |
+| `pdf.py` | Renders the certificate PDF with reportlab. Placeholder layout until the official template is supplied |
+| `service.py` | Issue, checkout, mark paid, download. Owner check returns "not found" for other students' certificates |
+| `stripe_gateway.py` | Stripe Checkout for one-off payments, webhook signature check, and paid-session parsing |
+
+Assumptions to confirm:
+- Monthly buyers can download a certificate they have paid for, even after the subscription ends. The earlier open question is still unanswered; this build allows it.
+- Annual certificates are downloadable only while the annual plan is active.
+- Certificates are rendered on download, not stored as files, so the PDF always matches the record.
+- The placeholder PDF layout must be replaced by the official Red Bear AI Digital Academy template.
+
 ## Decisions log
 
 | Topic | Decision |
