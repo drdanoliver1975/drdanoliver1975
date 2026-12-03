@@ -81,3 +81,28 @@ Tests: `cd backend && PYTHONPATH=. python -m pytest tests` (44 passing). The Cla
 - Target stack for the mobile app (cross-platform framework or native), and the admin portal's hosting and identity provider.
 - Study content: where study material comes from, and any licensing constraints on vendor exam content.
 - Monetisation beyond a one-off paid app, such as in-app purchases or subscriptions for library updates.
+
+## Student learning engine (`backend/learning/`)
+
+Engine behind the student course. Each subscribed course runs in this order:
+
+1. **Exam overview** (optional): level, prerequisites, qualification, technologies, formats, question types, where to sit, question count and duration.
+2. **Exam briefing** (optional): formats, venues, question types and how each works.
+3. **Modules**, one per vendor objective. Each module has:
+   - an overview of its scope,
+   - 15-minute chunks, tracked as completed or skipped,
+   - a practice quiz drawn from every question tagged to the objective,
+   - suggested reading for the objectives the student got wrong,
+   - key facts to review, and a per-objective score.
+   A module is complete on a passing quiz (default 80%) or when the student chooses to move on.
+4. **Three full practice exams** (default pass mark 75%). Each question appears in exactly one exam, and the questions for each objective are dealt as evenly as possible across the three. Results give an overall grade and a letter grade per objective.
+
+Grades: A ≥ 90, B ≥ 80, C ≥ 70, D ≥ 60, F below 60.
+
+Built: course structure, chunk length check (15 minutes max), pool splitting, quiz and full-exam grading, suggested reading, progress tracking.
+
+Not built yet:
+- Authored chunk content.
+- Distilling key facts from the practice questions (needs the Claude API).
+- Per-option explanations of why each wrong answer is wrong. The question model currently holds only the rationale for the correct answer.
+- Student-facing screens, and storage of student progress.
