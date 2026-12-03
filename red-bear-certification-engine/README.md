@@ -118,6 +118,23 @@ Assumption to confirm: the deletion notice is sent on the day access ends (day 0
 - Confirm tax and refund rules for each plan.
 - Entitlement data (who is subscribed and until when) is stored server-side only.
 
+## Daily study reminder (student app)
+
+The mobile app can send one reminder per day, at a time the student chooses, asking them to complete their next training activity.
+
+- **Opt-in:** off by default. The student turns it on in settings and grants the device notification permission.
+- **Once per day:** at most one reminder per calendar day, at the chosen local time.
+- **Time choice:** any time the student sets, shown in their device's time zone. Changing the time replaces the existing reminder.
+- **Content:** names the next activity in the student's path, for example "Continue: Module 4, Storage tiers (12 min)". It does not show scores or other personal data on the lock screen.
+- **Skipped when done:** if the student has already completed an activity that day, the reminder for that day is not shown.
+- **Stops when access ends:** no reminders are sent once the subscription has expired. The reminder resumes if the student renews.
+- **Delivery:** scheduled on the device as a local notification (iOS and Android). No server push is needed for this feature, so it works without the backend.
+- **Consent:** this is a service message. It is separate from any marketing email preferences.
+
+Open items:
+- Decide whether the reminder should wait until the student's chosen time even if the app has not been opened since the last reminder.
+- Decide the lock-screen wording and whether the activity name is shown there.
+
 ## Backend (`backend/`)
 
 Python Azure Function App, with Azure Table Storage for the catalogue and flags.
