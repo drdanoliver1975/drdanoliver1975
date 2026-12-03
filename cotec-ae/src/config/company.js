@@ -10,10 +10,10 @@ export const company = {
     country: 'United Arab Emirates',
     postcode: '', // not supplied; left blank on purpose
   },
-  phone: {
-    display: '+971 50 765 4068', // assumed UAE mobile format from "507654068"; please confirm
-    href: 'tel:+971507654068',
-  },
+  phones: [
+    { label: 'UAE', display: '+971 50 765 4068', href: 'tel:+971507654068' },
+    { label: 'UK', display: '+44 7534 983540', href: 'tel:+447534983540' },
+  ],
   duns: '850116709',
   tradeLicence: {
     number: '42513', // DIEZ / Dubai Silicon Oasis trade licence

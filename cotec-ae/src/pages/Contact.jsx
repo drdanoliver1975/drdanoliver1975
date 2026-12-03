@@ -5,7 +5,11 @@ export default function Contact() {
     <section className="container section">
       <h1>Contact</h1>
       <p>
-        Telephone: <a href={company.phone.href}>{company.phone.display}</a><br />
+        {company.phones.map((ph) => (
+          <span key={ph.href}>
+            {ph.label}: <a href={ph.href}>{ph.display}</a><br />
+          </span>
+        ))}
         Email: <a href={`mailto:${company.email}`}>{company.email}</a>
       </p>
       <p>

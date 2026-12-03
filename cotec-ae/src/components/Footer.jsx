@@ -15,7 +15,11 @@ export default function Footer() {
         </div>
         <div>
           <p>
-            Phone: <a href={company.phone.href}>{company.phone.display}</a><br />
+            {company.phones.map((ph) => (
+              <span key={ph.href}>
+                {ph.label}: <a href={ph.href}>{ph.display}</a><br />
+              </span>
+            ))}
             Email: <a href={`mailto:${company.email}`}>{company.email}</a>
           </p>
           <p>DUNS: {company.duns}</p>
