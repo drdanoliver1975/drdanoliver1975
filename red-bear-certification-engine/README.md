@@ -55,7 +55,11 @@ Python Azure Function App, with Azure Table Storage for the catalogue and flags.
 2. **Draft.** Claude (Opus 5.5, adaptive thinking) writes a course against those objectives. Every objective must be cited by at least one lesson. Gaps are sent back to the model, up to three rounds.
 3. **Store.** The course records a hash of the objectives it was built against. If the vendor later changes the objectives, the course's status becomes "pending refresh".
 
-Tests: `cd backend && PYTHONPATH=. python -m pytest tests` (30 passing). The Claude calls are faked in tests, so the suite makes no API requests.
+| `catalogue/questions.py` | Original practice questions drafted from public documentation and objectives, each tagged to objectives and citing a source. Pool capped at 3 × questions per exam |
+
+Practice questions are original. Engineers write or generate them from public vendor documentation and the objectives. They do not use brain dumps or recall real exam items. Packaging into PDF or exam-simulator files is not built yet.
+
+Tests: `cd backend && PYTHONPATH=. python -m pytest tests` (44 passing). The Claude calls are faked in tests, so the suite makes no API requests.
 
 ### Not done yet
 
