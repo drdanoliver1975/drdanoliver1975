@@ -18,7 +18,7 @@ export default function Contact() {
         {company.address.line2}<br />
         {company.address.city}, {company.address.country}
       </p>
-      <p className="muted">An enquiry form can be added later.</p>
+      <p className="muted">For course enquiries, please contact Cotec UK on the details above.</p>
     </section>
   );
 }

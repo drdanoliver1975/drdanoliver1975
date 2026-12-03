@@ -48,3 +48,5 @@ nav a.active { color: var(--brand); border-bottom: 2px solid var(--brand); }
 .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; }
 .footer-grid p { margin: .25rem 0; }
 .footer-legal { border-top: 1px solid #263045; margin-top: 2rem; padding: 1rem 1.25rem; }
+.programme { border-top: 1px solid var(--line); padding: 1.5rem 0; }
+.section-cta { margin-top: 2rem; }
