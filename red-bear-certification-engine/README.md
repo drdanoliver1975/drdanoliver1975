@@ -1,4 +1,4 @@
-# Red Bear: Certification Engine
+# Red Bear AI Digital Academy: Certification Engine
 
 A mobile app for tablets and smartphones that guides users through preparing for technical certifications from major vendors and certification bodies.
 
@@ -78,20 +78,20 @@ Students pay through Stripe. Access to training and practice exams depends on an
 
 ### Certificates of completion
 
-Students who complete the practice exams can get a certificate of completion as a PDF, using the Red Bear ACADEMY certificate template.
+Students who complete the practice exams can get a certificate of completion as a PDF, using the Red Bear AI Digital Academy certificate template.
 
 - **Price:** USD 5 per certificate for monthly subscribers. Paid once through Stripe, then downloaded from the student's account.
 - **Annual subscribers:** certificates download free while the annual plan is active.
 - **Upgrade choice:** a monthly subscriber who buys a certificate is offered the annual plan. The choice is shown at checkout, not forced. Whether the USD 5 paid is credited against the annual price is not decided.
 - **Content:** student name, course or exam title, completion date, and a unique certificate ID with a public verification page.
-- **Not a vendor certification.** The certificate must state that it is issued by Red Bear ACADEMY and is not issued or endorsed by the vendor. It must not use vendor logos or wording that implies vendor certification.
+- **Not a vendor certification.** The certificate must state that it is issued by Red Bear AI Digital Academy and is not issued or endorsed by the vendor. It must not use vendor logos or wording that implies vendor certification.
 
 Open items for certificates:
 - Define "complete the practice tests". The current proposal is that all three full practice exams have been taken. Decide whether a pass score is also required.
 - Decide whether the student must still have an active subscription to download a certificate they already bought, or whether it stays available for life.
 - Decide whether certificates are deleted with the other data after 30 days, or kept.
 - Decide whether USD 5 certificates are charged per exam or per completion of all practice exams.
-- Confirm the certificate template design with the Red Bear ACADEMY brand owner.
+- Confirm the certificate template design with the Red Bear AI Digital Academy brand owner.
 
 ### Data retention
 

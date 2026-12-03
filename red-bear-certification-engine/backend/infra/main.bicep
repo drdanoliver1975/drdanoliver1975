@@ -1,4 +1,4 @@
-// Red Bear catalogue backend: storage account, Function App, and identity-based access.
+// Red Bear AI Digital Academy catalogue backend: storage account, Function App, and identity-based access.
 // NOT YET VALIDATED: run `az bicep build --file main.bicep` and a what-if deployment before use.
 
 @description('Short prefix for resource names, lowercase letters and digits only.')
